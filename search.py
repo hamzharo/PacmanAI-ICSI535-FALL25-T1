@@ -28,88 +28,140 @@ class SearchProblem:
     """
 
     def getStartState(self):
-        """
-        Returns the start state for the search problem.
-        """
+        """Returns the start state for the search problem."""
         util.raiseNotDefined()
 
     def isGoalState(self, state):
-        """
-          state: Search state
-
-        Returns True if and only if the state is a valid goal state.
-        """
+        """Returns True if and only if the state is a valid goal state."""
         util.raiseNotDefined()
 
     def getSuccessors(self, state):
         """
-          state: Search state
-
-        For a given state, this should return a list of triples, (successor,
-        action, stepCost), where 'successor' is a successor to the current
-        state, 'action' is the action required to get there, and 'stepCost' is
-        the incremental cost of expanding to that successor.
+        For a given state, this should return a list of triples:
+        (successor, action, stepCost).
         """
         util.raiseNotDefined()
 
     def getCostOfActions(self, actions):
-        """
-         actions: A list of actions to take
-
-        This method returns the total cost of a particular sequence of actions.
-        The sequence must be composed of legal moves.
-        """
+        """Returns the total cost of a particular sequence of actions."""
         util.raiseNotDefined()
 
 
 def tinyMazeSearch(problem):
-    """
-    Returns a sequence of moves that solves tinyMaze.  For any other maze, the
-    sequence of moves will be incorrect, so only use this for tinyMaze.
-    """
+    """Solves tinyMaze for testing purposes."""
     from game import Directions
     s = Directions.SOUTH
     w = Directions.WEST
-    return  [s, s, w, s, w, w, s, w]
+    return [s, s, w, s, w, w, s, w]
+
+
+# ------------------------------------------------------------
+# Problem 1: Efficient Pathfinding and Search Optimization
+# Implementations of DFS, BFS, UCS, and A* Search Algorithms
+# ------------------------------------------------------------
 
 def depthFirstSearch(problem: SearchProblem):
-    """
-    Search the deepest nodes in the search tree first.
+    """Search the deepest nodes in the search tree first."""
+    from util import Stack
+    frontier = Stack()
+    start = problem.getStartState()
+    frontier.push((start, []))
+    explored = set()
 
-    Your search algorithm needs to return a list of actions that reaches the
-    goal. Make sure to implement a graph search algorithm.
+    while not frontier.isEmpty():
+        state, path = frontier.pop()
 
-    To get started, you might want to try some of these simple commands to
-    understand the search problem that is being passed in:
+        if problem.isGoalState(state):
+            return path
 
-    print("Start:", problem.getStartState())
-    print("Is the start a goal?", problem.isGoalState(problem.getStartState()))
-    print("Start's successors:", problem.getSuccessors(problem.getStartState()))
-    """
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+        if state not in explored:
+            explored.add(state)
+            for successor, action, cost in problem.getSuccessors(state):
+                new_path = path + [action]
+                frontier.push((successor, new_path))
+    return []
+
 
 def breadthFirstSearch(problem: SearchProblem):
     """Search the shallowest nodes in the search tree first."""
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    from util import Queue
+    frontier = Queue()
+    start = problem.getStartState()
+    frontier.push((start, []))
+    explored = set()
+
+    while not frontier.isEmpty():
+        state, path = frontier.pop()
+
+        if problem.isGoalState(state):
+            return path
+
+        if state not in explored:
+            explored.add(state)
+            for successor, action, cost in problem.getSuccessors(state):
+                new_path = path + [action]
+                frontier.push((successor, new_path))
+    return []
+
 
 def uniformCostSearch(problem: SearchProblem):
     """Search the node of least total cost first."""
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    from util import PriorityQueue
+    frontier = PriorityQueue()
+    start = problem.getStartState()
+    frontier.push((start, [], 0), 0)
+    explored = {}
+    nodes_expanded = 0
+
+    while not frontier.isEmpty():
+        state, path, cost = frontier.pop()
+        nodes_expanded += 1
+
+        if state in explored and explored[state] <= cost:
+            continue
+        explored[state] = cost
+
+        if problem.isGoalState(state):
+            return path
+
+        for successor, action, stepCost in problem.getSuccessors(state):
+            new_cost = cost + stepCost
+            new_path = path + [action]
+            frontier.push((successor, new_path, new_cost), new_cost)
+    return []
+
 
 def nullHeuristic(state, problem=None):
-    """
-    A heuristic function estimates the cost from the current state to the nearest
-    goal in the provided SearchProblem.  This heuristic is trivial.
-    """
+    """A trivial heuristic that always returns 0."""
     return 0
+
 
 def aStarSearch(problem: SearchProblem, heuristic=nullHeuristic):
     """Search the node that has the lowest combined cost and heuristic first."""
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    from util import PriorityQueue
+    frontier = PriorityQueue()
+    start = problem.getStartState()
+    frontier.push((start, [], 0), heuristic(start, problem))
+    explored = {}
+    nodes_expanded = 0
+
+    while not frontier.isEmpty():
+        state, path, cost = frontier.pop()
+        nodes_expanded += 1
+
+        if state in explored and explored[state] <= cost:
+            continue
+        explored[state] = cost
+
+        if problem.isGoalState(state):
+            return path
+
+        for successor, action, stepCost in problem.getSuccessors(state):
+            new_cost = cost + stepCost
+            priority = new_cost + heuristic(successor, problem)
+            new_path = path + [action]
+            frontier.push((successor, new_path, new_cost), priority)
+    return []
 
 
 # Abbreviations
